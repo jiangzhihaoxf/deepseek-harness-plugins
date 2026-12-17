@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Xingtu tickets",
+    "description": "Sync Xingtu tasks into a local ticket center with cross-workspace dispatch, execution callbacks, a watchdog, and controlled write-back. Read-only Xingtu sync; writes require preview and confirmation.",
+    "detail": "docs/DETAIL.md"
+  }
+}

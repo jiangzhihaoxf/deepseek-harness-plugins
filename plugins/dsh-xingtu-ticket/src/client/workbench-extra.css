@@ -1,0 +1,1212 @@
+/* ==========================================================================
+   v4 runtime extensions — scoped to .xta-root, appended after the approved CSS.
+   Real host integration needs a few states the standalone prototype did not:
+   embedded layout, running/archived/approval variants, and inline ticket ops.
+   ========================================================================== */
+
+.xta-root {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  isolation: isolate;
+  color-scheme: light;
+}
+
+/* Embedded in the DSH main slot, not a full browser tab. */
+.xta-root .app {
+  height: 100%;
+  min-height: 0;
+}
+
+.xta-root .drawer-layer,
+.xta-root .toast,
+.xta-root .skip-link {
+  position: absolute;
+}
+
+.xta-root .toast {
+  bottom: 22px;
+}
+
+.xta-root .toast.is-error {
+  background: var(--danger);
+}
+
+.xta-root .toast.is-warn {
+  background: var(--amber-text);
+}
+
+.xta-root button:disabled {
+  cursor: default;
+}
+
+.xta-root .btn:disabled,
+.xta-root .btn-inline:disabled,
+.xta-root .btn-secondary:disabled {
+  opacity: 0.58;
+}
+
+.xta-root .btn .icon.is-spinning {
+  animation: xta-spin 1s linear infinite;
+}
+
+/* Runtime-generated labels for richer lifecycle states. */
+.xta-root .status-tag.tone-plan {
+  background: var(--amber-soft);
+  color: var(--amber-text);
+}
+
+.xta-root .status-tag.tone-plan .dot {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+  border: 1.5px solid currentColor;
+}
+
+.xta-root .status-tag.tone-review {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.xta-root .status-tag.tone-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.xta-root .status-tag.tone-danger .dot {
+  background: var(--danger);
+}
+
+.xta-root .info-status-dot.tone-danger {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px oklch(0.55 0.17 27 / 0.13);
+}
+
+.xta-root .icon.is-spinning {
+  animation: xta-spin 1s linear infinite;
+}
+
+.xta-root .info-status-dot.tone-plan {
+  background: var(--amber-dot);
+  box-shadow: 0 0 0 3px oklch(0.68 0.14 68 / 0.12);
+}
+
+.xta-root .info-status-dot.tone-review {
+  background: var(--green);
+}
+
+/* Actual Xingtu workflow state on human-follow-up items (not an Agent state). */
+.xta-root .status-tag.tone-info {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.xta-root .info-status-dot.tone-info {
+  background: var(--blue);
+}
+
+.xta-root .state-panel[data-state="plan"] {
+  --state-tone: var(--amber-text);
+  --state-soft: var(--amber-soft);
+  --state-border: var(--amber-border);
+}
+
+.xta-root .state-panel[data-state="review"] {
+  --state-tone: var(--green);
+  --state-soft: var(--green-soft);
+  --state-border: oklch(0.855 0.06 154);
+  background: oklch(0.982 0.012 156);
+}
+
+.xta-root .state-panel[data-state="failed"] {
+  --state-tone: var(--danger);
+  --state-soft: var(--danger-soft);
+  --state-border: var(--danger-border);
+  background: oklch(0.979 0.011 28);
+}
+
+.xta-root .state-panel[data-state="manual-passed"] {
+  --state-tone: var(--green);
+  --state-soft: var(--green-soft);
+  --state-border: oklch(0.855 0.06 154);
+  background: oklch(0.982 0.012 156);
+}
+
+.xta-root .policy-pill.is-review {
+  color: var(--green);
+  border-color: oklch(0.855 0.06 154);
+  background: var(--green-soft);
+}
+
+.xta-root .policy-pill.is-danger {
+  color: var(--danger);
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+
+/* Running/real-state runtime block. */
+.xta-root .runtime-progress span {
+  min-width: 0;
+}
+
+.xta-root .runtime-block[data-stage="TRIAGING"] .runtime-progress span,
+.xta-root .runtime-progress span[style*="width: 0%"] {
+  min-width: 6px;
+}
+
+.xta-root .runtime-log li.is-muted .log-mark {
+  background: transparent;
+  border: 1px solid var(--line-control);
+}
+
+/* Proposal / result markdown inside the execution panel. */
+.xta-root .artifact-block {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.xta-root .artifact-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 710;
+}
+
+.xta-root .artifact-head .icon {
+  color: var(--pine);
+  font-size: 15px;
+}
+
+.xta-root .artifact-meta {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.xta-root .artifact-md {
+  max-height: 300px;
+  overflow: auto;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.78;
+  scrollbar-width: thin;
+}
+
+.xta-root .artifact-md > :first-child { margin-top: 0; }
+.xta-root .artifact-md > :last-child { margin-bottom: 0; }
+.xta-root .artifact-md h1,
+.xta-root .artifact-md h2,
+.xta-root .artifact-md h3,
+.xta-root .artifact-md h4 {
+  margin: 15px 0 7px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 720;
+  line-height: 1.45;
+}
+.xta-root .artifact-md h1 { font-size: 16px; }
+.xta-root .artifact-md h2 { font-size: 15px; }
+.xta-root .artifact-md h3,
+.xta-root .artifact-md h4 { font-size: 13.5px; }
+.xta-root .artifact-md p { margin: 0 0 9px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.xta-root .artifact-md ul,
+.xta-root .artifact-md ol { margin: 0 0 10px; padding-left: 20px; }
+.xta-root .artifact-md li { margin: 3px 0; }
+.xta-root .artifact-md li::marker { color: var(--pine); font-weight: 650; }
+.xta-root .artifact-md strong { color: var(--ink); font-weight: 700; }
+.xta-root .artifact-md code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--subtle);
+  color: var(--pine-hover);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.xta-root .artifact-md pre {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--list);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+.xta-root .artifact-md pre code { padding: 0; background: none; color: inherit; }
+.xta-root .artifact-md hr { margin: 13px 0; border: 0; border-top: 1px solid var(--line); }
+.xta-root .artifact-md blockquote {
+  margin: 0 0 10px;
+  padding: 7px 12px;
+  border-left: 2px solid var(--pine-line);
+  border-radius: 0 7px 7px 0;
+  background: var(--list);
+  color: var(--ink-2);
+}
+.xta-root .artifact-md blockquote p { margin: 0; }
+.xta-root .artifact-empty { margin: 0; color: var(--ink-3); font-size: 12.5px; }
+
+/* Revise / approval secondary controls stay quiet until needed. */
+.xta-root .revise-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.xta-root .revise-input,
+.xta-root .ops-input,
+.xta-root .ops-select {
+  height: 36px;
+  min-width: 0;
+  padding: 0 11px;
+  border: 1px solid var(--line-control);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  outline: 0;
+}
+
+.xta-root .revise-input {
+  flex: 1;
+  width: 100%;
+}
+
+.xta-root .revise-input::placeholder,
+.xta-root .ops-input::placeholder { color: var(--ink-3); }
+.xta-root .revise-input:hover,
+.xta-root .ops-input:hover,
+.xta-root .ops-select:hover { border-color: var(--pine-line); }
+.xta-root .revise-input:focus,
+.xta-root .ops-input:focus,
+.xta-root .ops-select:focus {
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px var(--pine-soft);
+}
+
+.xta-root .revise-hint {
+  margin: 9px 0 0;
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.xta-root .bind-session-row {
+  margin-top: 10px;
+  padding: 14px 6px 4px 4px;
+  border-top: 1px dashed var(--line);
+}
+
+.xta-root .bind-session-row .bind-field {
+  margin-top: 9px;
+}
+
+.xta-root .bind-session-row .bind-input {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.xta-root .bind-session-row .bind-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.xta-root .kbd-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--list);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.xta-root .action-spinner {
+  width: 13px;
+  height: 13px;
+  border: 1.6px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: xta-spin 0.9s linear infinite;
+}
+
+/* Quiet loading / fatal error states rendered inside the same shell. */
+.xta-root .list-loading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 18px 14px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.xta-root .list-loading .action-spinner { color: var(--pine); flex: none; }
+
+.xta-root .list-empty .btn-inline:disabled { opacity: 0.6; }
+
+/* Attachment rows become real buttons in the runtime. */
+.xta-root button.file-item {
+  width: 100%;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease), transform 0.15s var(--ease);
+}
+
+.xta-root button.file-item:hover:not(:disabled) {
+  border-color: var(--pine-tint);
+  background: var(--pine-soft);
+}
+
+.xta-root button.file-item:disabled { opacity: 0.55; }
+.xta-root button.file-item.is-busy .file-ext { animation: xta-pulse 1s ease-in-out infinite; }
+
+/* Expanded ticket operations use the same mineral surfaces and pine focus. */
+.xta-root .ops-block {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+
+.xta-root .ops-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 11px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+}
+
+.xta-root .ops-title .icon { color: var(--ink-3); font-size: 13px; }
+.xta-root .ops-title .ops-readonly {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.xta-root .ops-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.xta-root .ops-row:first-of-type { margin-top: 0; }
+
+.xta-root .ops-label {
+  flex: none;
+  width: 60px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 550;
+}
+
+.xta-root .ops-input { width: 84px; }
+.xta-root .ops-input-wide { width: 108px; }
+.xta-root .ops-select { flex: 1; min-width: 150px; max-width: 260px; }
+.xta-root .ops-unit { color: var(--ink-3); font-size: 11px; margin-left: -3px; }
+
+.xta-root .ops-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-control);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 640;
+  white-space: nowrap;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.xta-root .ops-btn:hover:not(:disabled) {
+  border-color: var(--pine-line);
+  background: var(--pine-soft);
+  color: var(--pine-hover);
+}
+
+.xta-root .ops-btn.is-primary {
+  border-color: var(--pine);
+  background: var(--pine);
+  color: var(--paper);
+}
+.xta-root .ops-btn.is-primary:hover:not(:disabled) {
+  border-color: var(--pine-hover);
+  background: var(--pine-hover);
+  color: var(--paper);
+}
+.xta-root .ops-btn:disabled { opacity: 0.48; }
+.xta-root .ops-btn.is-danger-quiet { color: var(--danger); border-color: var(--danger-border); }
+.xta-root .ops-btn.is-danger-quiet:hover:not(:disabled) { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+.xta-root .ops-hint {
+  margin: 8px 0 0;
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.xta-root .ops-plan {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--pine-tint);
+  border-radius: 10px;
+  background: var(--pine-soft);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.xta-root .ops-plan strong { display: block; margin-bottom: 2px; color: var(--ink); font-weight: 700; }
+.xta-root .ops-plan-warn { margin-top: 5px; color: var(--amber-text); }
+
+.xta-root .files-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.xta-root .files-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--list);
+  color: var(--ink-2);
+  font-size: 10.5px;
+  font-weight: 620;
+  white-space: nowrap;
+}
+
+.xta-root .files-sync:hover:not(:disabled) { border-color: var(--pine-line); color: var(--pine-hover); background: var(--pine-soft); }
+.xta-root .files-sync .icon { font-size: 12px; }
+.xta-root .files-sync.is-busy .icon { animation: xta-spin 1s linear infinite; }
+.xta-root .info-files-title { flex-wrap: wrap; gap: 6px; }
+
+.xta-root .drawer-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 4px 0;
+  color: var(--pine);
+  font-size: 11.5px;
+  font-weight: 680;
+  white-space: nowrap;
+}
+.xta-root .drawer-more:hover { color: var(--pine-hover); }
+.xta-root .drawer-more .icon { font-size: 12px; }
+.xta-root .file-item.is-busy { opacity: 0.62; pointer-events: none; }
+.xta-root .file-item:disabled { cursor: default; }
+
+/* Embedded attachment preview modal.
+   It reuses the legacy .xt-modal / .xt-doc / .xt-xlsx markup, but maps the old
+   --xt-* tokens onto the v4 palette so the dialog is self-contained, always
+   light like the workbench, and does not depend on host dark/light variables.
+   Button rules also out-rank the scoped .xta-root button reset. */
+.xta-root.xt-root {
+  --xt-text: var(--ink);
+  --xt-sub: var(--ink-3);
+  --xt-surface: var(--paper);
+  --xt-surface-2: var(--subtle);
+  --xt-border: var(--line);
+  --xt-border-strong: var(--line-strong);
+  --xt-accent: var(--pine);
+  --xt-bg: var(--paper);
+  --xt-mono: var(--font-mono);
+  --xt-fs-1: 11px;
+  --xt-fs-2: 12px;
+  --xt-fs-3: 13px;
+  --xt-fs-4: 14px;
+  --xt-fs-5: 16px;
+  --xt-r-xs: 4px;
+  --xt-r-sm: 6px;
+  --xt-r-lg: 14px;
+}
+
+.xta-root.xt-root .xt-modal { z-index: 200; }
+.xta-root .xt-modal { font-family: var(--font-ui); color: var(--ink); }
+.xta-root .xt-modal .icon { width: 15px; height: 15px; flex: none; }
+.xta-root .xt-modal .xt-modal-card { border-color: var(--line); box-shadow: var(--shadow-pop); }
+.xta-root .xt-modal .xt-modal-head { padding: 13px 16px; gap: 10px; }
+.xta-root .xt-modal .xt-modal-name { font-family: var(--font-display); font-weight: 700; color: var(--ink); }
+.xta-root .xt-modal .xt-modal-size { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.xta-root .xt-modal .xt-modal-body { background: var(--list); }
+.xta-root .xt-modal .xt-modal-foot { gap: 8px; padding: 11px 16px; background: var(--paper); }
+.xta-root .xt-modal .xt-modal-mime { font-size: 11.5px; color: var(--ink-3); }
+.xta-root .xt-modal .xt-modal-hint { color: var(--ink-3); }
+.xta-root .xt-modal .xt-modal-badge { color: var(--pine-hover); background: var(--pine-soft); }
+.xta-root .xt-modal .xt-modal-cachedname { font-family: var(--font-display); color: var(--ink); }
+.xta-root .xt-modal .xt-modal-doc { font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+.xta-root .xt-modal .xt-modal-doc .xt-doc-h { font-family: var(--font-display); color: var(--ink); }
+.xta-root .xt-modal .xt-modal-doc .xt-doc-table td { border-color: var(--line); padding: 6px 9px; }
+.xta-root .xt-modal .xt-modal-doc .xt-doc-table tr:first-child td { background: var(--rail); color: var(--ink); }
+.xta-root .xt-modal .xt-modal-text { font-family: var(--font-mono); color: var(--ink); }
+.xta-root .xt-modal .xt-modal-path { font-family: var(--font-mono); }
+.xta-root .xt-modal .xt-xlsx-table td { border-color: var(--line); }
+.xta-root .xt-modal .xt-xlsx-table tr.head td { background: var(--rail); color: var(--ink); }
+
+.xta-root .xt-modal .xt-modal-x {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background 0.14s var(--ease), color 0.14s var(--ease);
+}
+.xta-root .xt-modal .xt-modal-x:hover { background: var(--subtle); color: var(--ink); }
+.xta-root .xt-modal .xt-modal-x:focus-visible { outline: 2px solid var(--pine); outline-offset: 1px; }
+
+.xta-root .xt-modal .xt-btn {
+  height: 34px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s var(--ease), border-color 0.14s var(--ease), color 0.14s var(--ease);
+}
+.xta-root .xt-modal .xt-btn:hover:not(:disabled) { background: var(--subtle); border-color: var(--line-control); }
+.xta-root .xt-modal .xt-btn:active:not(:disabled) { background: var(--pine-soft); color: var(--pine-active); }
+.xta-root .xt-modal .xt-btn:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+.xta-root .xt-modal .xt-btn.primary { background: var(--pine); border-color: var(--pine); color: var(--on-dark); font-weight: 700; }
+.xta-root .xt-modal .xt-btn.primary:hover:not(:disabled) { background: var(--pine-hover); border-color: var(--pine-hover); color: var(--on-dark); }
+.xta-root .xt-modal .xt-btn.primary:active:not(:disabled) { background: var(--pine-active); border-color: var(--pine-active); color: var(--on-dark); }
+.xta-root .xt-modal .xt-btn:disabled { opacity: 0.55; cursor: default; }
+
+.xta-root .xt-modal .xt-xlsx-tab {
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--subtle);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 27px;
+  cursor: pointer;
+}
+.xta-root .xt-modal .xt-xlsx-tab:hover { color: var(--ink); }
+.xta-root .xt-modal .xt-xlsx-tab.on { background: var(--pine-soft); border-color: var(--pine-line); color: var(--pine-hover); }
+.xta-root .xt-modal .xt-xlsx-tab:focus-visible { outline: 2px solid var(--pine); outline-offset: 1px; }
+
+@keyframes xta-spin { to { transform: rotate(360deg); } }
+@keyframes xta-pulse { 50% { opacity: 0.4; } }
+
+@media (max-width: 600px) {
+  .xta-root .artifact-block { padding: 15px 14px; }
+  .xta-root .artifact-md { max-height: 240px; }
+  .xta-root .revise-field { flex-wrap: wrap; }
+  .xta-root .revise-field .btn { width: 100%; }
+  .xta-root .ops-label { width: 100%; }
+  .xta-root .ops-select { max-width: none; }
+  .xta-root .ops-row .ops-btn { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xta-root .action-spinner,
+  .xta-root .btn .icon.is-spinning,
+  .xta-root button.file-item.is-busy .file-ext { animation: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Ticket identifier · one-click copy in the list and an explicit, selectable
+   identifier control in the detail header. Both surfaces share copied state.
+   -------------------------------------------------------------------------- */
+
+.xta-root .task-item {
+  position: relative;
+  min-width: 0;
+}
+
+.xta-root .task-card .task-top {
+  padding-right: 34px;
+}
+
+.xta-root .task-copy {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.15s var(--ease), background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+/* Keep the visible glyph compact without shrinking the pointer/touch hit area. */
+.xta-root .task-copy::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.xta-root .task-copy:hover {
+  border-color: var(--pine-tint);
+  background: var(--pine-soft);
+  color: var(--pine-hover);
+}
+
+.xta-root .task-copy:active {
+  border-color: var(--pine-line);
+  background: var(--pine-tint);
+  color: var(--pine-active);
+}
+
+.xta-root .task-copy:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 1px;
+}
+
+.xta-root .task-copy .icon,
+.xta-root .detail-id-copy .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.xta-root .copy-icon-done,
+.xta-root .is-copied .copy-icon-idle {
+  display: none;
+}
+
+.xta-root .is-copied .copy-icon-done {
+  display: block;
+}
+
+.xta-root .task-copy.is-copied {
+  border-color: oklch(0.84 0.06 156);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.xta-root .detail-ident {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.xta-root .detail-id-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 3px 3px 3px 10px;
+  border: 1px solid var(--pine-tint);
+  border-radius: 10px;
+  background: var(--pine-soft);
+}
+
+.xta-root .detail-id-label {
+  color: var(--pine-hover);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  line-height: 18px;
+  font-weight: 650;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+
+.xta-root .detail-id-box .detail-id {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: text;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.xta-root .detail-id-box .detail-id::selection {
+  background: var(--pine-tint);
+  color: var(--ink);
+}
+
+.xta-root .detail-id-copy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 68px;
+  height: 26px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid oklch(0.80 0.055 172);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--pine-hover);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.15s var(--ease), background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+/* 26px visual height inside the identifier pill, 44px high hit target. */
+.xta-root .detail-id-copy::after {
+  content: "";
+  position: absolute;
+  inset: -9px -3px;
+}
+
+.xta-root .detail-id-copy:hover {
+  border-color: var(--pine);
+  background: var(--pine);
+  color: var(--on-dark);
+}
+
+.xta-root .detail-id-copy:active {
+  border-color: var(--pine-active);
+  background: var(--pine-active);
+  color: var(--on-dark);
+}
+
+.xta-root .detail-id-copy:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
+}
+
+.xta-root .detail-id-copy.is-copied,
+.xta-root .detail-id-copy.is-copied:hover {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--on-dark);
+}
+
+@media (max-width: 600px) {
+  .xta-root .detail-ident {
+    gap: 7px;
+  }
+
+  .xta-root .detail-id-box {
+    gap: 6px;
+    padding-left: 9px;
+  }
+}
+
+@media (max-width: 370px) {
+  .xta-root .detail-id-rule {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xta-root .task-copy,
+  .xta-root .detail-id-copy {
+    transition: none;
+  }
+}
+
+
+/* ==========================================================================
+   Dispatch correction dialog — stop/archive the wrong attempt before redispatch.
+   All selectors stay under .xta-root and reuse the workbench's paper/pine tokens.
+   ========================================================================== */
+.xta-root .xta-correct-host { position: relative; z-index: 300; }
+.xta-root .xta-correct-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px dashed var(--line-strong);
+}
+.xta-root .xta-correct-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.xta-root .xta-correct-copy strong { color: var(--ink); font-size: 12px; font-weight: 680; line-height: 19px; }
+.xta-root .xta-correct-copy span { color: var(--ink-3); font-size: 11.5px; line-height: 18px; }
+.xta-root .xta-correct-entry .btn { height: 36px; padding: 0 13px; font-size: 11.5px; }
+.xta-root .xta-correct-actions { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.xta-root .xta-correct-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.xta-root .xta-correct-scrim {
+  position: absolute;
+  inset: 0;
+  background: oklch(0.205 0.028 170 / 0.48);
+  backdrop-filter: blur(3px);
+}
+.xta-root .xta-correct-modal {
+  position: relative;
+  width: min(604px, 100%);
+  max-height: min(760px, calc(100vh - 48px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 34px 80px -24px oklch(0.19 0.04 170 / 0.52), 0 6px 18px -10px oklch(0.24 0.03 170 / 0.28);
+}
+.xta-root .xta-correct-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 27px 18px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, var(--pine-soft), var(--paper) 72%);
+}
+.xta-root .xta-correct-head > div { min-width: 0; }
+.xta-root .xta-correct-eyebrow {
+  margin: 0 0 6px;
+  color: var(--pine);
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  line-height: 16px;
+}
+.xta-root .xta-correct-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2.4vw, 22px);
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+.xta-root .xta-correct-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.xta-root .xta-correct-x:hover { background: var(--pine-tint); color: var(--ink); }
+.xta-root .xta-correct-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 27px 20px;
+}
+.xta-root .xta-correct-lead {
+  margin: 0 0 15px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 21px;
+}
+.xta-root .xta-correct-facts {
+  display: grid;
+  gap: 0;
+  margin: 0 0 17px;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--list);
+}
+.xta-root .xta-correct-facts > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.xta-root .xta-correct-facts > div:last-child { border-bottom: 0; }
+.xta-root .xta-correct-facts dt { color: var(--ink-3); font-size: 11px; }
+.xta-root .xta-correct-facts dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.xta-root .xta-correct-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 13px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 630;
+  line-height: 18px;
+}
+.xta-root .xta-correct-field select,
+.xta-root .xta-correct-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 19px;
+}
+.xta-root .xta-correct-field select {
+  height: 40px;
+  padding: 0 10px;
+  text-overflow: ellipsis;
+}
+.xta-root .xta-correct-field textarea { padding: 9px 11px; resize: vertical; min-height: 58px; }
+.xta-root .xta-correct-field select:focus-visible,
+.xta-root .xta-correct-field textarea:focus-visible,
+.xta-root .xta-correct-x:focus-visible,
+.xta-root .xta-correct-modal .btn:focus-visible,
+.xta-root .xta-correct-entry .btn:focus-visible,
+.xta-root .xta-correct-check input:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
+}
+.xta-root .xta-correct-preview {
+  margin: 8px 0 0;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--subtle);
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.xta-root .xta-correct-preview.is-changed {
+  background: var(--amber-soft);
+  color: var(--amber-text);
+}
+.xta-root .xta-correct-preview strong { color: var(--ink); font-weight: 600; }
+.xta-root .xta-correct-preview.is-changed strong { color: var(--amber-text); }
+.xta-root .xta-correct-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 15px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.xta-root .xta-correct-check input { flex: none; margin: 3px 0 0; accent-color: var(--pine); }
+.xta-root .xta-correct-error {
+  margin-top: 13px;
+  padding: 9px 11px;
+  border: 1px solid var(--danger-border);
+  border-radius: 9px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 11.5px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+.xta-root .xta-correct-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 15px 27px 19px;
+  border-top: 1px solid var(--line);
+  background: var(--list);
+}
+.xta-root .xta-correct-foot .btn { height: 38px; padding: 0 15px; font-size: 12px; }
+.xta-root .xta-correct-host .mono { font-family: var(--font-mono, ui-monospace, monospace); }
+@media (max-width: 600px) {
+  .xta-root .xta-correct-layer { align-items: flex-end; padding: 10px; }
+  .xta-root .xta-correct-modal { max-height: calc(100vh - 20px); border-radius: 18px; }
+  .xta-root .xta-correct-head { padding: 18px 18px 14px; }
+  .xta-root .xta-correct-body { padding: 14px 18px 16px; }
+  .xta-root .xta-correct-foot { padding: 12px 18px 15px; }
+  .xta-root .xta-correct-foot .btn { flex: 1 1 auto; }
+  .xta-root .xta-correct-entry { flex-wrap: wrap; }
+  .xta-root .xta-correct-actions { justify-content: flex-start; }
+  .xta-root .xta-correct-facts > div { grid-template-columns: 86px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xta-root .xta-correct-scrim { backdrop-filter: none; }
+}
+
+
+/* Archived detail: read-only evidence chain (versions, decisions, results). */
+.xta-root .archive-panel .artifact-block { margin-top: 14px; }
+.xta-root .archive-section { display: grid; gap: 0; }
+.xta-root .archive-panel .archive-decisions { border-style: dashed; }
+.xta-root .archive-panel .archive-plan[data-plan-version] .artifact-md strong { font-weight: 700; }
+.xta-root .archive-panel .quiet-notes { margin-bottom: 6px; }
+
+/* 人工切换会话：新建与绑定现有会话二选一；风格与确认框及暗色主题共用既有令牌。 */
+.xta-root .xta-correct-modal.is-switch { width: min(660px, 100%); }
+.xta-root .xta-correct-modal.is-adopt { max-height: min(820px, calc(100vh - 48px)); }
+.xta-root .xta-target-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  min-width: 0;
+  margin: 0 0 13px;
+  padding: 0;
+  border: 0;
+}
+.xta-root .xta-target-modes legend {
+  width: 100%;
+  margin-bottom: 7px;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 630;
+  line-height: 18px;
+}
+.xta-root .xta-target-mode {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.xta-root .xta-target-mode.is-active {
+  border-color: var(--pine-line);
+  background: var(--pine-soft);
+  color: var(--ink);
+}
+.xta-root .xta-target-mode.is-unavailable { opacity: 0.62; cursor: default; }
+.xta-root .xta-target-mode input {
+  flex: none;
+  margin: 4px 0 0;
+  accent-color: var(--pine);
+}
+.xta-root .xta-target-mode > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.xta-root .xta-target-mode strong { font-size: 12px; font-weight: 650; line-height: 18px; }
+.xta-root .xta-target-mode small { color: var(--ink-3); font-size: 10.5px; font-weight: 500; line-height: 16px; }
+.xta-root .xta-correct-field .xta-existing-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 19px;
+}
+.xta-root .xta-correct-field .xta-existing-input:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+.xta-root .xta-correct-field .xta-existing-input[aria-invalid="true"] { border-color: var(--amber-border); }
+.xta-root .xta-target-mode input:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+.xta-root .xta-existing-note { margin: 8px 0 0; color: var(--ink-3); font-size: 11px; line-height: 18px; }
+.xta-root .xta-existing-list {
+  display: grid;
+  gap: 5px;
+  max-height: 190px;
+  margin-top: 10px;
+  padding: 5px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--list);
+}
+.xta-root .xta-existing-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.xta-root .xta-existing-item:hover { background: var(--subtle); }
+.xta-root .xta-existing-item.is-selected { border-color: var(--pine-line); background: var(--pine-soft); }
+.xta-root .xta-existing-item:focus-visible { outline: 2px solid var(--pine); outline-offset: 1px; }
+.xta-root .xta-existing-title { max-width: 100%; font-size: 12px; font-weight: 650; line-height: 18px; overflow-wrap: anywhere; }
+.xta-root .xta-existing-meta { max-width: 100%; color: var(--ink-3); font-size: 10.5px; line-height: 16px; overflow-wrap: anywhere; }
+.xta-root .xta-existing-id { max-width: 100%; color: var(--ink-3); font-size: 10px; line-height: 15px; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .xta-root .xta-target-modes { grid-template-columns: minmax(0, 1fr); }
+  .xta-root .xta-correct-modal.is-adopt { max-height: calc(100vh - 20px); }
+}
