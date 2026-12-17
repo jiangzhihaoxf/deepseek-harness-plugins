@@ -1,0 +1,30 @@
+# 本仓库只发布 plugins/ 下的 DSH 插件集合；工作区里的其余内容一律不纳入版本控制。
+# 采用白名单：默认忽略全部，再显式放行需要发布的内容。
+*
+
+# 放行 plugins 目录树（后续新增插件放在 plugins/<name>/ 即可被纳入）
+!plugins/
+!plugins/**
+
+# 仓库根的说明文件
+!/.gitignore
+!/README.md
+
+# plugins 内不发布的运行产物与本地预览/临时文件
+plugins/**/node_modules/
+plugins/**/dist/
+plugins/**/.preview/
+plugins/**/.preview-dark/
+plugins/**/.preview-out/
+plugins/**/.preview-review/
+plugins/**/.preview-collapsed/
+plugins/**/__pycache__/
+plugins/**/*.pyc
+plugins/**/*.log
+
+# 明确排除：即便上面白名单有误，也绝不把内部资料带进版本库
+docs/
+.workbuddy/
+.refs/
+.tools/
+DESIGN.md
